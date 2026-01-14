@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Temple du Spam de Codes — V12 (10 Thèmes, 10 Fonds, Admin, Simon dur)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+:root{ --bg:#050816; --bg2:#050b12; --fg:#00ff9d; --muted:#888; --line:#222; --ok:#00ff9d; --warn:#ffef5a; --danger:#ff6b6b; --ink:#0f172a; --chip:#0a0f1c; --chip-b:#00ff9d44; }
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:20px}
+h1{margin:0 0 6px 0;letter-spacing:2px;cursor:pointer}
+.subtitle{font-size:14px;color:#aaa;margin-bottom:10px;text-align:center;cursor:pointer}
+#top-bar{display:flex;gap:12px;align-items:center;margin:10px 0;flex-wrap:wrap;justify-content:center}
+.pill{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:6px;border:1px solid var(--chip-b);background:var(--bg2);font-size:13px}
+.pill input{background:var(--bg);border:1px solid var(--chip-b);color:var(--fg);padding:4px 6px;border-radius:4px;font-family:inherit;font-size:12px;outline:none}
+button{padding:8px 14px;border:none;border-radius:6px;background:var(--fg);color:var(--ink);font-weight:700;cursor:pointer;box-shadow:0 0 10px #00ff9d66;transition:transform .12s ease, box-shadow .12s ease, opacity .12s;font-family:inherit;font-size:13px}
+button:hover{transform:scale(1.05);box-shadow:0 0 16px #00ff9d99}
+button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+#codes{width:min(900px,92vw);height:360px;border:1px solid var(--line);background:var(--bg2);overflow-y:auto;padding:10px;box-shadow:0 0 10px #00ff9d33;white-space:nowrap;word-wrap:normal;position:relative;margin:10px 0}
+.code-line{margin:2px 0;color:#86ffcf}
+.code-line.alt{color:#6df7ff}
+#global-hint{font-size:12px;color:#7a7a7a;user-select:none;margin-bottom:8px}
+#meta-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;width:min(900px,92vw)}
+select{background:var(--bg2);color:var(--fg);border:1px solid var(--chip-b);border-radius:6px;padding:6px 8px;font-family:inherit;font-size:13px}
+#easter-list{margin-top:12px;width:min(900px,92vw);font-size:13px;color:#cfcfcf;background:var(--bg2);border-radius:6px;border:1px solid var(--line);padding:10px 10px 4px}
+#easter-list h2{margin:0 0 6px 0;font-size:14px;color:var(--fg);display:flex;gap:8px;align-items:center}
+#difficulty-summary{font-size:12px;color:#9ad8c3;margin:0 0 10px 0}
+.egg-item{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:6px;border:1px dashed transparent;border-radius:6px}
+.egg-item + .egg-item{margin-top:6px}
+.egg-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.egg-found{color:var(--ok)}
+.badge{padding:2px 6px;border-radius:999px;font-size:11px;background:var(--chip);border:1px solid var(--chip-b);color:#b9ffe6}
+.star{color:#ffd966}
+.hint-box{grid-column:1 / -1;margin-top:2px;color:#a0a0a0}
+.hint-box .hint{margin:2px 0;padding-left:8px;border-left:2px solid #2a2a2a}
+#secret-popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--bg2);border:1px solid var(--fg);padding:16px 18px;box-shadow:0 0 20px #00ff9d99;z-index:20;display:none;max-width:360px;text-align:center;font-size:13px;white-space:pre-line;border-radius:8px}
+#secret-popup span{color:var(--fg)}
+#secret-popup button{margin-top:8px;box-shadow:none}
+/* Boutique */
+#shop-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:30;align-items:center;justify-content:center;padding:16px}
+#shop-card{width:min(980px, 94vw);background:var(--bg2);border:1px solid var(--fg);border-radius:10px;padding:14px;color:#e7fff6}
+#shop-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#themes{display:grid;grid-template-columns: repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.theme{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b1320;display:flex;flex-direction:column}
+.theme .preview{height:80px;width:100%;background: linear-gradient(135deg,#0ff 0%, #0a0 100%);border-bottom:1px solid var(--line)}
+.theme .body{padding:10px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.theme .name{font-weight:700}
+.theme .price{font-size:12px;color:#c7ffe6}
+.theme button.small{padding:6px 10px;font-size:12px}
+.shop-credits{font-size:13px;color:#b9ffe6}
+/* Backgrounds */
+#bg-section{margin-top:16px}
+#backgrounds{display:grid;grid-template-columns: repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.bg{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b1320;display:flex;flex-direction:column}
+.bg .preview{height:90px;width:100%;background:#0b1320;border-bottom:1px solid var(--line);background-size:cover;background-position:center}
+.bg .body{padding:10px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.bg .name{font-weight:700}
+.bg .price{font-size:12px;color:#c7ffe6}
+.bg .body .actions{display:flex;gap:8px;align-items:center}
+/* Aperçu fonds */
+#bg-preview-modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:50;align-items:center;justify-content:center;padding:16px}
+#bg-preview-card{width:min(980px,94vw);background:var(--bg2);border:1px solid var(--fg);border-radius:10px;overflow:hidden}
+#bg-preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px}
+#bg-preview-name{font-weight:700}
+#bg-preview-canvas{height:min(60vh,520px);background:#0b1320;background-size:cover;background-position:center}
+#bg-preview-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px}
+button.ghost{background:transparent;color:var(--fg);border:1px solid var(--chip-b);box-shadow:none}
+/* Auth */
+#auth-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:35;align-items:center;justify-content:center;padding:16px}
+#auth-card{width:min(520px,92vw);background:var(--bg2);border:1px solid var(--fg);border-radius:10px;padding:14px;color:#e7fff6}
+#auth-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+#auth-body{display:grid;gap:10px}
+.auth-row{display:grid;gap:6px}
+.auth-row label{font-size:12px;color:#b9ffe6}
+.auth-row input{background:var(--bg);border:1px solid var(--chip-b);color:var(--fg);padding:8px;border-radius:6px;font-family:inherit;font-size:13px;outline:none}
+.auth-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.auth-muted{font-size:12px;color:#9aa9a3}
+#logout-btn{display:none}
+.credit-ticker{font-size:11px;color:#9ad8c3;margin-left:8px}
+/* —— Activités —— */
+#activities-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:47;align-items:center;justify-content:center;padding:16px}
+#activities-card{width:min(1100px,96vw);background:var(--bg2);border:1px solid var(--fg);border-radius:10px;padding:14px;color:#e7fff6}
+#activities-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#activities-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.section-card{border:1px solid var(--line);border-radius:8px;padding:10px;background:#0b1320}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.tabbar{display:flex;gap:8px;margin-bottom:8px}
+.tabbar button{padding:6px 10px;font-size:12px}
+.tabbar button.active{background:transparent;color:var(--fg);border:1px solid var(--chip-b);box-shadow:none}
+#game-reflex, #game-simon{display:none}
+#game-reflex .stage{height:220px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+#game-reflex .stage.ready{background:#1a283d;color:#b9ffe6}
+#game-reflex .stage.go{background:#164d2a;color:#d8ffe6}
+#game-reflex .stage.too-early{background:#4d1620;color:#ffd6d6}
+#simon-grid{width:min(440px,80vw);height:min(440px,80vw);display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px auto}
+.simon-pad{border-radius:10px;border:2px solid #0e2033;opacity:.8;transition:.06s transform .06s}
+.simon-pad.on{opacity:1;box-shadow:0 0 28px #ffffffaa, 0 0 8px #ffffff66 inset; transform:scale(1.04)}
+.simon-pad[data-k="0"]{background:#27AE60}
+.simon-pad[data-k="1"]{background:#E67E22}
+.simon-pad[data-k="2"]{background:#2980B9}
+.simon-pad[data-k="3"]{background:#C0392B}
+#simon-info{font-size:13px;color:#9ad8c3;text-align:center}
+@media(max-width:900px){ #activities-grid{grid-template-columns:1fr} }
+/* Sauvegardes */
+#saves-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:46;align-items:center;justify-content:center;padding:16px}
+#saves-card{width:min(820px,94vw);background:var(--bg2);border:1px solid var(--fg);border-radius:10px;padding:14px;color:#e7fff6}
+#saves-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#saves-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+.save-slot{border:1px solid var(--line);border-radius:8px;padding:10px;background:#0b1320;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.save-title{font-weight:700}
+.save-meta{font-size:12px;color:#9ad8c3}
+.save-actions{display:flex;gap:8px;align-items:center}
+/* Toast */
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0a0f1c;color:#d8fff1;border:1px solid var(--fg);border-radius:8px;padding:10px 14px;display:none;z-index:40;font-size:13px}
+@media (max-width:560px){ .egg-item{grid-template-columns: 1fr auto} }
+/* —— Onglet Code (droite) —— */
+#code-tab{position:fixed;right:0;top:40%;transform:translateY(-50%);background:var(--fg);color:var(--ink);padding:8px 12px;border-top-left-radius:8px;border-bottom-left-radius:8px;box-shadow:0 0 12px #00ff9d77;cursor:pointer;display:none;z-index:49;font-weight:700}
+#code-panel{position:fixed;right:0;top:0;height:100vh;width:340px;background:var(--bg2);border-left:1px solid var(--fg);box-shadow:0 0 22px #00ff9d55;display:none;z-index:50;}
+#code-panel .head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px}
+#code-panel .body{padding:10px;display:grid;gap:10px}
+#code-panel .body input{background:var(--bg);border:1px solid var(--chip-b);color:var(--fg);padding:10px;border-radius:8px;font-size:20px;letter-spacing:6px;text-align:center}
+#code-panel .body .muted{font-size:12px;color:#9ad8c3}
+</style>
+</head>
+<body>
+<h1 id="title">Temple du Spam de Codes</h1>
+<div class="subtitle" id="subtitle">A9T4M2Q7BX • Q7L9X2P4RM • 101010101010<br>Regarde le chaos numérique se répandre.</div>
+<div id="top-bar">
+  <div id="score-box" class="pill">Score : <strong><span id="score">0</span></strong> / <span id="total-eggs">50</span> easter eggs</div>
+  <div id="credit-box" class="pill">Crédits : <strong><span id="credits">0</span></strong><span id="credit-ticker" class="credit-ticker"></span></div>
+  <div id="player-box" class="pill">Pseudo : <input id="player-name" type="text" placeholder="anonyme" /></div>
+  <button id="login-btn">Connexion</button>
+  <button id="logout-btn">Se déconnecter</button>
+  <button id="more">Encore plus de code</button>
+  <button id="quests-btn">Quêtes</button>
+  <button id="games-btn">Mini-jeux</button>
+  <button id="shop-btn">Boutique</button>
+  <button id="saves-btn">Sauvegardes</button>
+  <button id="reset">Réinitialiser</button>
+</div>
+<div id="codes"></div>
+<div id="global-hint">Indice global : clique, double-clique, appuie, fais défiler, survole, maintiens, essaie les touches, les combinaisons… même ce que tu ne fais jamais.</div>
+<div id="meta-bar">
+  <label for="sort-mode">Tri :</label>
+  <select id="sort-mode">
+    <option value="id">Ordre d'origine</option>
+    <option value="diffAsc">Difficulté ↑</option>
+    <option value="diffDesc">Difficulté ↓</option>
+    <option value="status">Trouvés en premier</option>
+  </select>
+</div>
+<div id="easter-list">
+  <h2>Easter eggs & indices (Indice = 50 crédits, Œuf trouvé = +45 crédits)</h2>
+  <div id="difficulty-summary"></div>
+  <div id="eggs-container"></div>
+</div>
+
+<!-- Popup secret -->
+<div id="secret-popup">
+  <div><span>EASTER EGG DÉTECTÉ</span></div>
+  <div id="secret-text"></div>
+  <button id="close-secret">Fermer</button>
+</div>
+
+<!-- Boutique -->
+<div id="shop-modal" role="dialog" aria-modal="true">
+  <div id="shop-card">
+    <div id="shop-head">
+      <div>
+        <strong>Boutique des Décors</strong><br>
+        <span class="shop-credits">Décor : 500 crédits — Décors achetés utilisables à volonté</span>
+      </div>
+      <div>
+        <span class="shop-credits">Crédits : <strong><span id="shop-credits">0</span></strong></span>
+        <button id="shop-close" class="small" style="margin-left:8px;">Fermer</button>
+      </div>
+    </div>
+    <div id="themes"></div>
+    <div id="bg-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div><strong>Fonds de style</strong><br><span class="shop-credits">Fond : 600 crédits — Fonds achetés utilisables à volonté</span></div>
+        <div class="shop-credits">Crédits : <strong><span></span></strong></div>
+      </div>
+      <div id="backgrounds"></div>
+    </div>
+    <div id="feature-section" style="margin-top:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div><strong>Objets spéciaux</strong><br><span class="shop-credits">Fonction “Code” : <strong>100 000 crédits</strong> — Affiche un onglet Code à droite</span></div>
+        <div class="shop-credits">Crédits : <strong><span></span></strong></div>
+      </div>
+      <div id="feature-code-card" class="theme" style="margin-top:10px">
+        <div class="preview" style="background:linear-gradient(135deg,#1f2937 0%,#00ff9d 100%)"></div>
+        <div class="body">
+          <div>
+            <div class="name">Fonction Code</div>
+            <div class="price">100 000 crédits</div>
+          </div>
+          <button id="feature-code-btn" class="small">Acheter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Aperçu d'un fond -->
+<div id="bg-preview-modal" role="dialog" aria-modal="true">
+  <div id="bg-preview-card">
+    <div id="bg-preview-head">
+      <div><span id="bg-preview-name">Aperçu</span> <span class="shop-credits" id="bg-preview-price"></span></div>
+      <button id="bg-preview-close" class="small ghost">Fermer</button>
+    </div>
+    <div id="bg-preview-canvas"></div>
+    <div id="bg-preview-actions">
+      <button id="bg-preview-apply" class="small">Appliquer</button>
+      <button id="bg-preview-buy" class="small">Acheter</button>
+    </div>
+  </div>
+</div>
+
+<!-- Auth / Connexion -->
+<div id="auth-modal" role="dialog" aria-modal="true">
+  <div id="auth-card">
+    <div id="auth-head">
+      <div>
+        <strong>Connexion</strong><br>
+        <span class="auth-muted">Compte local (test). Pas sécurisé pour la prod.</span>
+      </div>
+      <div>
+        <button id="auth-close" class="small">Fermer</button>
+      </div>
+    </div>
+    <div id="auth-body">
+      <div class="auth-row">
+        <label for="auth-username">Nom d'utilisateur</label>
+        <input id="auth-username" type="text" placeholder="ex: neo" autocomplete="username">
+      </div>
+      <div class="auth-row">
+        <label for="auth-password">Mot de passe</label>
+        <input id="auth-password" type="password" placeholder="••••••" autocomplete="current-password">
+      </div>
+      <div class="auth-actions">
+        <div>
+          <button id="auth-login" class="small">Se connecter</button>
+          <button id="auth-signup" class="small" style="margin-left:6px;">Créer un compte</button>
+        </div>
+        <div class="auth-muted">Stockage local – démo</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Activités: Jeux (gauche) + Quêtes (droite) -->
+<div id="activities-modal" role="dialog" aria-modal="true">
+  <div id="activities-card">
+    <div id="activities-head">
+      <div><strong>Activités</strong></div>
+      <div><button id="activities-close" class="small">Fermer</button></div>
+    </div>
+    <div id="activities-grid">
+      <div class="section-card">
+        <div class="section-title"><strong>Mini-jeux</strong></div>
+        <div>
+          <div class="tabbar">
+            <button id="tab-reflex" class="active">Réflexe</button>
+            <button id="tab-simon" class="ghost">Simon</button>
+          </div>
+          <!-- Reflex Game -->
+          <div id="game-reflex">
+            <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+              <div>
+                <div class="small-muted">Clique dès que ça passe au vert</div>
+                <div id="reflex-result" class="small-muted"></div>
+              </div>
+              <div class="small-muted">Récompenses : <strong>< 200ms = +50</strong> • <strong>< 300ms = +30</strong></div>
+            </div>
+            <div class="stage ready" id="reflex-stage">Prêt ? Clique “Démarrer” puis attends le vert…</div>
+            <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end">
+              <button id="reflex-start" class="small">Démarrer</button>
+            </div>
+          </div>
+          <!-- Simon Game -->
+          <div id="game-simon">
+            <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+              <div class="small-muted">Répète la séquence lumineuse</div>
+              <div class="small-muted">Récompense : <strong>10 crédits / niveau</strong> (+50 au niveau 20)</div>
+            </div>
+            <div id="simon-grid">
+              <div class="simon-pad" data-k="0"></div>
+              <div class="simon-pad" data-k="1"></div>
+              <div class="simon-pad" data-k="2"></div>
+              <div class="simon-pad" data-k="3"></div>
+            </div>
+            <div id="simon-info">Niveau : <span id="simon-level">0</span> — Meilleur : <span id="simon-best">0</span></div>
+            <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end">
+              <button id="simon-start" class="small">Démarrer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-title">
+          <strong>Quêtes</strong>
+          <button id="quests-refresh-inline" class="small ghost">Renouveler</button>
+        </div>
+        <div id="quests-wrap" class="quest-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sauvegardes -->
+<div id="saves-modal" role="dialog" aria-modal="true">
+  <div id="saves-card">
+    <div id="saves-head">
+      <div>
+        <strong>Sauvegardes</strong><br>
+        <span class="small-muted">3 emplacements par compte — inclut progression, crédits, décors/fonds, quêtes et mini‑jeux</span>
+      </div>
+      <div>
+        <button id="saves-close" class="small">Fermer</button>
+      </div>
+    </div>
+    <div id="saves-grid"></div>
+  </div>
+</div>
+
+<!-- Onglet & panneau Code -->
+<button id="code-tab">Code</button>
+<div id="code-panel" role="region" aria-label="Saisie de code">
+  <div class="head">
+    <strong>Entrer un code</strong>
+    <button id="code-close" class="small ghost">Fermer</button>
+  </div>
+  <div class="body">
+    <div class="muted">Entrez un code à <strong>6 chiffres</strong> puis validez.</div>
+    <input id="code-input" type="text" inputmode="numeric" autocomplete="off" placeholder="000000" maxlength="6" aria-label="Code à 6 chiffres">
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button id="code-submit" class="small">Entrer</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ====== CONSTANTES ÉCONOMIE ======
+const BASE_CREDITS = 100; const HINT_COST = 50; const EGG_REWARD = 45; const THEME_PRICE = 500; const BG_PRICE = 600;
+const AUTO_CREDIT_EVERY_MS = 10000; const AUTO_CREDIT_AMOUNT = 1; const MAX_HINTS_PER_EGG = 2;
+
+// ====== DONNÉES ======
+const baseCodes=["A9T4M2Q7BX","Q7L9X2P4RM","101010101010","UYFGFFGAZGFYUEGHJK","CODESPAM2025"]; const hiddenCodes=["HIDDEN-KEY-42","GODMODE-001","YOU-FOUND-ME","GLITCH-LEVEL-999","SHADOW-CODE-ALPHA"];
+
+const EGGS = [
+  {id:1, name:"Premier contact", diff:1, origin:"PREMIER CONTACT", code:"FIRST-CLICK-UNLOCKED", hints:["Il suffit de… commencer.","Un clic n’importe où sur la page."]},
+  {id:2, name:"Titre obsessionnel", diff:1, origin:"TITRE", code:"EASTER-EGG-TITLE-OBSESSION", hints:["Clique plusieurs fois sur le titre."]},
+  {id:3, name:"Sous-titre suspect", diff:1, origin:"SOUS-TITRE", code:"SUBTEXT-CLICK-ADDICT", hints:["Clique le sous-titre 7 fois."]},
+  {id:4, name:"Scroll du néant", diff:4, origin:"SCROLL", code:"SCROLL-INTO-THE-VOID", hints:["Fais défiler 20 fois."]},
+  {id:5, name:"Double-clic mystique", diff:2, origin:"ZONE", code:"DOUBLECLICK-ACCESS-GRANTED", hints:["Double-clique dans la zone."]},
+  {id:6, name:"Invocation de S", diff:1, origin:"CLAVIER", code:"SUPER-SECRET-S-TRIPLE", hints:["Tape S x3."]},
+  {id:7, name:"Invocation de C", diff:1, origin:"CLAVIER", code:"CODE-LETTER-C-TRIPLE", hints:["Tape C x3."]},
+  {id:8, name:"Combo secret", diff:3, origin:"CLAVIER", code:"SECRET-COMBO-SCSC-ENTER", hints:["S C S C Enter."]},
+  {id:9, name:"Spam de bouton", diff:4, origin:"BOUTON", code:"BUTTON-SPAMMER-LEVEL-10", hints:["Clique ‘Encore plus de code’ 10 fois."]},
+  {id:10, name:"Patience infinie", diff:1, origin:"TEMPS", code:"PATIENT-OBSERVER-OF-CODE", hints:["Attends ~30 s."]},
+  {id:11, name:"Rituel du clic droit", diff:5, origin:"RITUEL", code:"CONTEXT-MENU-TRIPLE", hints:["Clic droit x3."]},
+  {id:12, name:"Serment du titre", diff:5, origin:"TITRE", code:"LONG-PRESS-ON-TITLE", hints:["Maintiens 2 s."]},
+  {id:13, name:"Mot de passe vivant", diff:4, origin:"CLAVIER", code:"TYPE-CODESPAM", hints:["Tape ‘codespam’."]},
+  {id:14, name:"Nom véritable", diff:2, origin:"PSEUDO", code:"THE-TEMPLE-KNOWS-YOUR-NAME", hints:["Pseudo ‘temple’ ou ‘neo’."]},
+  {id:15, name:"Parkour du scroll", diff:4, origin:"SCROLL", code:"TOP-BOTTOM-SPEEDRUN", hints:["Top ↔ bottom < 1.2s."]},
+  {id:16, name:"Silence du curseur", diff:5, origin:"SURVOL", code:"HOVER-OF-PATIENCE", hints:["Survole 5 s."]},
+  {id:17, name:"Score curieux", diff:4, origin:"SCORE", code:"SCORE-BOX-TAPPER", hints:["Clique 8 fois la pastille."]},
+  {id:18, name:"Le Code antique", diff:5, origin:"CLAVIER", code:"KONAMI-LEGEND", hints:["↑↑↓↓←→←→BA + Enter."]},
+  {id:19, name:"Clic du milieu", diff:3, origin:"SOURIS", code:"MIDDLE-CLICK-ON-CODE", hints:["Clic molette."]},
+  {id:20, name:"Triple sous-titre", diff:5, origin:"SOUS-TITRE", code:"TRIPLE-CLICK-FAST", hints:["3 clics rapides."]},
+  {id:21, name:"Secousse dimensionnelle", diff:5, origin:"FENÊTRE", code:"RESIZE-THRICE", hints:["Redimensionne 3x."]},
+  {id:22, name:"Copie interdite", diff:3, origin:"CLIPBOARD", code:"COPY-IS-KNOWLEDGE", hints:["Copier sur la page."]},
+  {id:23, name:"Collage suspect", diff:3, origin:"CLIPBOARD", code:"PASTE-UNLEASHED", hints:["Coller sur la page."]},
+  {id:24, name:"Sélection étendue", diff:2, origin:"TEXTE", code:"SELECTION-IS-POWER", hints:["Sélection ≥20 caractères."]},
+  {id:25, name:"Liturgie du SPAM", diff:2, origin:"CLAVIER", code:"TYPE-SPAM", hints:["Tape ‘spam’."]},
+  {id:26, name:"Ancre du code", diff:3, origin:"ZONE", code:"LONG-PRESS-IN-CODE", hints:["Maintiens 2 s."]},
+  {id:27, name:"L’échappée", diff:2, origin:"CLAVIER", code:"ESC-ESC-ESC-ESC-ESC", hints:["Échap x5."]},
+  {id:28, name:"Tabulation secrète", diff:2, origin:"CLAVIER", code:"TAB-TRIPLE", hints:["Tab x3."]},
+  {id:29, name:"Clignement du Temple", diff:3, origin:"ONGLET", code:"VISIBILITY-TWICE", hints:["Masque puis reviens."]},
+  {id:30, name:"Réinitialisation bénie", diff:4, origin:"RITUEL", code:"SHIFT-RESET-RITUAL", hints:["Shift + Réinitialiser."]},
+  {id:31, name:"Ouverture de la Boutique", diff:1, origin:"BOUTIQUE", code:"SHOP-FIRST-OPEN", hints:["Clique Boutique."]},
+  {id:32, name:"Porte de Connexion", diff:1, origin:"AUTH", code:"AUTH-MODAL-OPENED", hints:["Ouvre Connexion."]},
+  {id:33, name:"Bienvenue, Voyageur", diff:1, origin:"AUTH", code:"LOGIN-SUCCESS", hints:["Connecte-toi."]},
+  {id:34, name:"Sortie élégante", diff:1, origin:"AUTH", code:"LOGOUT-GOODBYE", hints:["Déconnecte-toi."]},
+  {id:35, name:"Tri curieux", diff:2, origin:"TRI", code:"SORT-MODE-STATUS", hints:["Choisis ‘Trouvés en premier’."]},
+  {id:36, name:"Premier Indice", diff:2, origin:"INDICE", code:"FIRST-HINT-REVEALED", hints:["Achète un indice."]},
+  {id:37, name:"Habillage rapide", diff:2, origin:"DÉCOR", code:"THEME-APPLIED-ONCE", hints:["Applique un décor."]},
+  {id:38, name:"Collectionneur de Décors", diff:2, origin:"DÉCOR", code:"THEME-PURCHASED", hints:["Achète un décor."]},
+  {id:39, name:"Coup d’œil sur le fond", diff:3, origin:"FOND", code:"BG-PREVIEW-OPENED", hints:["Clique ‘Aperçu’."]},
+  {id:40, name:"Fonds acquis", diff:3, origin:"FOND", code:"BG-PURCHASED", hints:["Achète un fond."]},
+  {id:41, name:"Fond appliqué", diff:3, origin:"FOND", code:"BG-APPLIED-ONCE", hints:["Applique un fond."]},
+  {id:42, name:"Contemplation", diff:3, origin:"FOND", code:"BG-PREVIEW-5S", hints:["Garde 5 s."]},
+  {id:43, name:"Mauvais mot de passe", diff:4, origin:"AUTH", code:"LOGIN-FAIL-THRICE", hints:["3 échecs."]},
+  {id:44, name:"Revenu passif", diff:4, origin:"CRÉDITS", code:"AUTO-CREDIT-5TICKS", hints:["Auto‑crédit 5 ticks."]},
+  {id:45, name:"Grand dépensier", diff:4, origin:"CRÉDITS", code:"SPENT-150-SESSION", hints:["≥150 crédits dépensés."]},
+  {id:46, name:"Banquier du Temple", diff:4, origin:"CRÉDITS", code:"CREDITS-1000", hints:["1000 crédits."]},
+  {id:47, name:"Dizaine sacrée", diff:5, origin:"META", code:"FOUND-10-EGGS", hints:["10 œufs."]},
+  {id:48, name:"Évasion du secret", diff:5, origin:"POPUP", code:"CLOSE-POPUP-ESC", hints:["Ferme avec Échap."]},
+  {id:49, name:"Triplé fulgurant", diff:5, origin:"SCORE", code:"SCORE-TRIPLE-FAST", hints:["3 clics très rapides."]},
+  {id:50, name:"Tabulathon", diff:5, origin:"BOUTIQUE", code:"SHOP-TAB-10", hints:["Tab x10 en boutique."]},
+];
+const TOTAL_EGGS = EGGS.length;
+
+// ====== THEMES (10) ======
+const THEMES=[
+ {id:'neon',name:'Neon Wave (défaut)',owned:true,vars:{'--bg':'#050816','--bg2':'#050b12','--fg':'#00ff9d','--muted':'#888','--line':'#222','--ok':'#00ff9d','--warn':'#ffef5a','--danger':'#ff6b6b','--ink':'#0f172a','--chip':'#0a0f1c','--chip-b':'#00ff9d44'},preview:'linear-gradient(135deg,#00ffa3 0%,#00d1ff 100%)'},
+ {id:'synth',name:'Synth Purple',owned:false,vars:{'--bg':'#0a0613','--bg2':'#120a1f','--fg':'#a66bff','--muted':'#9a8fb9','--line':'#2a1e3a','--ok':'#a66bff','--warn':'#ffd36b','--danger':'#ff6b9c','--ink':'#0c0720','--chip':'#0f0a1d','--chip-b':'#a66bff44'},preview:'linear-gradient(135deg,#a66bff 0%,#3be8ff 100%)'},
+ {id:'matrix',name:'Matrix Green',owned:false,vars:{'--bg':'#030604','--bg2':'#06110a','--fg':'#00e676','--muted':'#6aa781','--line':'#0e2a1d','--ok':'#00e676','--warn':'#e6ee9c','--danger':'#ef5350','--ink':'#001b10','--chip':'#04130c','--chip-b':'#00e67644'},preview:'linear-gradient(135deg,#00e676 0%,#00bfa5 100%)'},
+ {id:'sunset',name:'Sunset Blaze',owned:false,vars:{'--bg':'#14080e','--bg2':'#1d0e15','--fg':'#ff7a59','--muted':'#f3b9a7','--line':'#341119','--ok':'#ff7a59','--warn':'#ffd166','--danger':'#ef476f','--ink':'#13070c','--chip':'#1a0d14','--chip-b':'#ff7a5944'},preview:'linear-gradient(135deg,#ff7a59 0%,#ff3d81 100%)'},
+ {id:'midnight',name:'Midnight Blue',owned:false,vars:{'--bg':'#060a16','--bg2':'#0b1324','--fg':'#69d2ff','--muted':'#8fbbe0','--line':'#142338','--ok':'#69d2ff','--warn':'#ffe08a','--danger':'#ff6b6b','--ink':'#050a12','--chip':'#0a1220','--chip-b':'#69d2ff44'},preview:'linear-gradient(135deg,#223e67 0%,#69d2ff 100%)'},
+ {id:'ice',name:'Ice Mint',owned:false,vars:{'--bg':'#061417','--bg2':'#0b2026','--fg':'#79ffe1','--muted':'#b7f9ee','--line':'#0d2b31','--ok':'#79ffe1','--warn':'#ffd166','--danger':'#ff6b6b','--ink':'#0a1215','--chip':'#0e1d21','--chip-b':'#79ffe144'},preview:'linear-gradient(135deg,#79ffe1 0%,#22e6ff 100%)'},
+ {id:'crimson',name:'Crimson Pulse',owned:false,vars:{'--bg':'#1a0a0a','--bg2':'#240f10','--fg':'#ff5d73','--muted':'#ff9dac','--line':'#3a1416','--ok':'#ff5d73','--warn':'#ffd36b','--danger':'#ff3b3b','--ink':'#130808','--chip':'#1a0e0f','--chip-b':'#ff5d7344'},preview:'linear-gradient(135deg,#ff3b3b 0%,#ff8a65 100%)'},
+ {id:'aurora',name:'Aurora Flux',owned:false,vars:{'--bg':'#070b10','--bg2':'#0c131f','--fg':'#78ff9f','--muted':'#a4f4c0','--line':'#142532','--ok':'#78ff9f','--warn':'#faffb8','--danger':'#ff6b9c','--ink':'#081017','--chip':'#0e1723','--chip-b':'#78ff9f44'},preview:'linear-gradient(135deg,#78ff9f 0%,#44d3ff 100%)'},
+ {id:'citrus',name:'Citrus Pop',owned:false,vars:{'--bg':'#101207','--bg2':'#171b09','--fg':'#eaff00','--muted':'#d9ffa6','--line':'#222a09','--ok':'#eaff00','--warn':'#ffd166','--danger':'#ff6b6b','--ink':'#0f1407','--chip':'#141a08','--chip-b':'#eaff0044'},preview:'linear-gradient(135deg,#eaff00 0%,#00ffa3 100%)'},
+ {id:'oceanic',name:'Oceanic Calm',owned:false,vars:{'--bg':'#071013','--bg2':'#0a1a20','--fg':'#4fd1c5','--muted':'#9ee7df','--line':'#12313a','--ok':'#4fd1c5','--warn':'#ffeaa7','--danger':'#ff7b7b','--ink':'#061014','--chip':'#0b1c22','--chip-b':'#4fd1c544'},preview:'linear-gradient(135deg,#1ca7ec 0%,#1f2f98 100%)'}
+];
+
+// ====== FONDS (10) ======
+const BACKGROUNDS=[
+ {id:'nebula',     name:'Nébuleuse',      url:'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1600&q=60'},
+ {id:'mountain',   name:'Montagnes',      url:'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=60'},
+ {id:'city',       name:'Ville nocturne', url:'https://images.unsplash.com/photo-1499346030926-9a72daac6c63?auto=format&fit=crop&w=1600&q=60'},
+ {id:'waves',      name:'Vagues',         url:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=60'},
+ {id:'gridlight',  name:'Grille lumineuse', url:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#050816"/><path d="M0 40h80M40 0v80" stroke="#0f2038"/><path d="M0 20h80M20 0v80M0 60h80M60 0v80" stroke="#123252"/></svg>'},
+ {id:'triangles',  name:'Triangles',      url:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#0a1a2f"/><stop offset="1" stop-color="#0c243f"/></linearGradient></defs><rect width="120" height="120" fill="url(#g)"/><path d="M0 120L60 0L120 120Z" fill="#0e2e54" opacity=".25"/></svg>'},
+ {id:'darkfiber',  name:'Fibre sombre',   url:'https://images.unsplash.com/photo-1527443224154-c4f2a9d4b9a6?auto=format&fit=crop&w=1600&q=60'},
+ {id:'polygons',   name:'Polygones',      url:'https://images.unsplash.com/photo-1520975916090-3105956dac38?auto=format&fit=crop&w=1600&q=60'},
+ {id:'circuit',    name:'Circuit',        url:'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=60'},
+ {id:'stars',      name:'Étoiles',        url:'https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?auto=format&fit=crop&w=1600&q=60'}
+];
+
+// ====== SELECTEURS DOM ======
+const codesDiv=document.getElementById('codes');
+const btnMore=document.getElementById('more');
+const btnReset=document.getElementById('reset');
+const btnShop=document.getElementById('shop-btn');
+const titleEl=document.getElementById('title');
+const subtitleEl=document.getElementById('subtitle');
+const popup=document.getElementById('secret-popup');
+const popupText=document.getElementById('secret-text');
+const closeSecret=document.getElementById('close-secret');
+const scoreSpan=document.getElementById('score');
+const totalSpan=document.getElementById('total-eggs');
+const creditSpan=document.getElementById('credits');
+const playerNameInput=document.getElementById('player-name');
+const eggsContainer=document.getElementById('eggs-container');
+const difficultySummary=document.getElementById('difficulty-summary');
+const sortMode=document.getElementById('sort-mode');
+const scoreBox=document.getElementById('score-box');
+const shopModal=document.getElementById('shop-modal');
+const shopCredits=document.getElementById('shop-credits');
+const shopClose=document.getElementById('shop-close');
+const themesWrap=document.getElementById('themes');
+const toast=document.getElementById('toast');
+const creditTicker=document.getElementById('credit-ticker');
+// Auth
+const loginBtn=document.getElementById('login-btn');
+const logoutBtn=document.getElementById('logout-btn');
+const authModal=document.getElementById('auth-modal');
+const authClose=document.getElementById('auth-close');
+const authUsername=document.getElementById('auth-username');
+const authPassword=document.getElementById('auth-password');
+const authLogin=document.getElementById('auth-login');
+const authSignup=document.getElementById('auth-signup');
+// Background preview
+const bgPreviewModal=document.getElementById('bg-preview-modal');
+const bgPreviewCanvas=document.getElementById('bg-preview-canvas');
+const bgPreviewName=document.getElementById('bg-preview-name');
+const bgPreviewPrice=document.getElementById('bg-preview-price');
+const bgPreviewClose=document.getElementById('bg-preview-close');
+const bgPreviewApply=document.getElementById('bg-preview-apply');
+const bgPreviewBuy=document.getElementById('bg-preview-buy');
+let __bgPreviewCurrent=null;
+// Activités
+const activitiesModal=document.getElementById('activities-modal');
+const activitiesClose=document.getElementById('activities-close');
+const questsWrap=document.getElementById('quests-wrap');
+const questsRefreshInline=document.getElementById('quests-refresh-inline');
+const gamesBtn=document.getElementById('games-btn');
+const questsBtn=document.getElementById('quests-btn');
+const tabReflex=document.getElementById('tab-reflex');
+const tabSimon=document.getElementById('tab-simon');
+const gameReflex=document.getElementById('game-reflex');
+const gameSimon=document.getElementById('game-simon');
+const reflexStage=document.getElementById('reflex-stage');
+const reflexStart=document.getElementById('reflex-start');
+const reflexResult=document.getElementById('reflex-result');
+const simonGrid=document.getElementById('simon-grid');
+const simonPads=simonGrid?Array.from(simonGrid.querySelectorAll('.simon-pad')):[];
+const simonStart=document.getElementById('simon-start');
+const simonLevelSpan=document.getElementById('simon-level');
+const simonBestSpan=document.getElementById('simon-best');
+// Sauvegardes
+const savesBtn=document.getElementById('saves-btn');
+const savesModal=document.getElementById('saves-modal');
+const savesGrid=document.getElementById('saves-grid');
+const savesClose=document.getElementById('saves-close');
+// Code feature
+const codeTab=document.getElementById('code-tab');
+const codePanel=document.getElementById('code-panel');
+const codeClose=document.getElementById('code-close');
+const codeInput=document.getElementById('code-input');
+const codeSubmit=document.getElementById('code-submit');
+const featureCodeBtn=document.getElementById('feature-code-btn');
+
+// ====== ÉTAT & PERSISTANCE ======
+const USERS_KEY='templeSpamUsersV1'; const CURRENT_USER_KEY='templeSpamCurrentUserV1';
+let currentUser=(localStorage.getItem(CURRENT_USER_KEY)||'').trim()||null;
+let state={eggsFound:{},hintsRevealed:{},score:0,credits:BASE_CREDITS,playerName:'',ownedThemes:['neon'],activeTheme:'neon',ownedBackgrounds:[],activeBackground:null,quests:[],games:{reflexBest:null,simonBest:0},hasCodeFeature:false,adminEnabled:false,adminUnlockCode:null};
+function saveState(){ localStorage.setItem(stateKey(), JSON.stringify(state)); }
+function stateKey(){ return currentUser?`templeSpamStateV12__user__${currentUser}`:`templeSpamStateV12__ANON`; }
+function loadState(){ try{ const saved=JSON.parse(localStorage.getItem(stateKey())||'{}'); Object.assign(state, {eggsFound:saved.eggsFound||{}, hintsRevealed:saved.hintsRevealed||{}, score:saved.score||0, credits:(typeof saved.credits==='number')?saved.credits:state.credits, playerName:saved.playerName||'', ownedThemes:saved.ownedThemes||['neon'], activeTheme:saved.activeTheme||'neon', ownedBackgrounds:saved.ownedBackgrounds||[], activeBackground: (typeof saved.activeBackground!=='undefined')?saved.activeBackground:null, quests:saved.quests||state.quests, games:saved.games||state.games, hasCodeFeature: !!saved.hasCodeFeature, adminEnabled: !!saved.adminEnabled, adminUnlockCode: saved.adminUnlockCode||null}); if(state.playerName) playerNameInput.value=state.playerName; }catch{} applyTheme(state.activeTheme); if(state.activeBackground) applyBackground(state.activeBackground); updateScoreDisplay(); updateCreditDisplay(); }
+function setUser(user){ stopCreditTicker(); currentUser=user||null; if(currentUser){ localStorage.setItem(CURRENT_USER_KEY,currentUser);} else { localStorage.removeItem(CURRENT_USER_KEY);} loadState(); if(currentUser){ playerNameInput.value=currentUser; playerNameInput.disabled=true; state.playerName=currentUser; } else { playerNameInput.disabled=false; } saveState(); buildEggList(); updateScoreDisplay(); updateCreditDisplay(); loginBtn.style.display=currentUser?'none':''; logoutBtn.style.display=currentUser?'':''; startCreditTicker(); }
+
+// ====== UI utils ======
+function stars(n){ return '★'.repeat(n)+'☆'.repeat(5-n); }
+function updateScoreDisplay(){ scoreSpan.textContent=state.score; }
+function updateCreditDisplay(){ if(state.adminEnabled){ creditSpan.textContent='∞'; shopCredits.textContent='∞'; } else { creditSpan.textContent=state.credits; shopCredits.textContent=state.credits; } }
+function showSecret(origin, secret){ popupText.textContent=`Origine : ${origin}\nCode : ${secret}\n\n+${EGG_REWARD} crédits`; popup.style.display='block'; }
+function notify(msg){ toast.textContent=msg; toast.style.display='block'; clearTimeout(notify._t); notify._t=setTimeout(()=> toast.style.display='none',2200); }
+closeSecret.addEventListener('click',()=> popup.style.display='none');
+playerNameInput.addEventListener('input',()=>{ state.playerName=playerNameInput.value; saveState(); });
+
+// ====== Admin & dépenses ======
+function enableAdmin(source){ if(state.adminEnabled) return; state.adminEnabled=true; updateCreditDisplay(); saveState(); notify('Mode ADMIN activé'+(source?(' ('+source+')'):'')); }
+function spend(amount){ if(state.adminEnabled) return true; if(state.credits<amount){ notify('Crédits insuffisants ('+amount+' requis).'); return false; } state.credits-=amount; updateCreditDisplay(); saveState(); return true; }
+
+// ====== Liste des œufs ======
+function buildEggList(){ eggsContainer.innerHTML=''; const items=[...EGGS]; const mode=sortMode.value; if(mode==='diffAsc') items.sort((a,b)=> a.diff-b.diff || a.id-b.id); else if(mode==='diffDesc') items.sort((a,b)=> b.diff-a.diff || a.id-b.id); else if(mode==='status') items.sort((a,b)=>{ const fa=!!state.eggsFound[a.id], fb=!!state.eggsFound[b.id]; if(fa!==fb) return fa?-1:1; return a.id-b.id; });
+ const counts={1:0,2:0,3:0,4:0,5:0}, foundCounts={1:0,2:0,3:0,4:0,5:0}; EGGS.forEach(e=>{counts[e.diff]++; if(state.eggsFound[e.id]) foundCounts[e.diff]++;}); difficultySummary.textContent=`Classement par difficulté — ★:${foundCounts[1]||0}/${counts[1]||0} • ★★:${foundCounts[2]||0}/${counts[2]||0} • ★★★:${foundCounts[3]||0}/${counts[3]||0} • ★★★★:${foundCounts[4]||0}/${counts[4]||0} • ★★★★★:${foundCounts[5]||0}/${counts[5]||0}`;
+ for(const egg of items){ const li=document.createElement('div'); li.className='egg-item'; li.dataset.eggId=String(egg.id);
+  const title=document.createElement('div'); title.className='egg-title'; const nameSpan=document.createElement('span'); nameSpan.textContent=`${egg.id}. ${egg.name}`; if(state.eggsFound[egg.id]) nameSpan.classList.add('egg-found'); const diffBadge=document.createElement('span'); diffBadge.className='badge'; diffBadge.innerHTML=`<span class="star">${stars(egg.diff)}</span>`; title.appendChild(nameSpan); title.appendChild(diffBadge);
+  const hintBtn=document.createElement('button'); const nRevealed=state.hintsRevealed[egg.id]||0; const maxHints=egg.hints.length; const cap=Math.min(MAX_HINTS_PER_EGG, maxHints); const canReveal=nRevealed<cap; hintBtn.textContent=canReveal?`Indice (${HINT_COST})`:'Indices (limite 2)'; hintBtn.disabled=!canReveal || (!state.adminEnabled && state.credits<HINT_COST); hintBtn.addEventListener('click',()=> revealHintPaid(egg.id));
+  const statusBadge=document.createElement('span'); statusBadge.className='badge'; statusBadge.textContent=state.eggsFound[egg.id]? '✔ Trouvé' : 'À trouver';
+  const hintBox=document.createElement('div'); hintBox.className='hint-box'; renderHints(egg.id, hintBox);
+  li.appendChild(title); li.appendChild(hintBtn); li.appendChild(statusBadge); li.appendChild(hintBox); eggsContainer.appendChild(li); }
+}
+function renderHints(eggId, hintBox){ hintBox.innerHTML=''; const egg=EGGS.find(e=>e.id===eggId); const n=state.hintsRevealed[eggId]||0; const cap=Math.min(MAX_HINTS_PER_EGG, egg.hints.length); const toShow=Math.min(n,cap); for(let i=0;i<toShow;i++){ const p=document.createElement('div'); p.className='hint'; p.textContent=`Indice ${i+1}: ${egg.hints[i]}`; hintBox.appendChild(p); } if(toShow>=cap){ const done=document.createElement('div'); done.className='hint'; done.style.color='#9ad8c3'; done.textContent='Limite d\'indices atteinte pour cet œuf.'; hintBox.appendChild(done); } }
+function revealHintPaid(eggId){ const egg=EGGS.find(e=>e.id===eggId); const current=state.hintsRevealed[eggId]||0; const cap=Math.min(MAX_HINTS_PER_EGG, egg.hints.length); if(current>=cap){ notify(`Limite atteinte (${cap} indices max).`); return; } if(!spend(HINT_COST)) return; state.hintsRevealed[eggId]=current+1; updateCreditDisplay(); saveState(); buildEggList(); notify(`Indice débloqué (-${HINT_COST}).`); }
+
+// ====== Déblocage d’œuf ======
+function unlockEgg(id){ const egg=EGGS.find(e=>e.id===id); if(!egg || state.eggsFound[id]) return; state.eggsFound[id]=true; state.score+=1; state.credits+=EGG_REWARD; updateScoreDisplay(); updateCreditDisplay(); saveState(); buildEggList(); showSecret(egg.origin, egg.code);
+  // Tous les œufs trouvés → générer code admin 6 chiffres
+  try{ if(state.score===TOTAL_EGGS && !state.adminUnlockCode){ state.adminUnlockCode = Math.floor(100000 + Math.random()*900000); saveState(); notify('Code ADMIN: '+state.adminUnlockCode+' (utilise l\'onglet Code)'); codeTab.style.display='block'; } }catch(e){}
+}
+
+// ====== Génération de lignes ======
+function generateLine(includeHidden=false){ let line=""; const rep=Math.floor(Math.random()*8)+3; for(let i=0;i<rep;i++){ let code; if(includeHidden && Math.random()<0.2){ code=hiddenCodes[Math.floor(Math.random()*hiddenCodes.length)]; } else { code=baseCodes[Math.floor(Math.random()*baseCodes.length)]; } line+=code; } return line; }
+function addLine(includeHidden=false){ const div=document.createElement('div'); div.className='code-line'+(Math.random()<.3?' alt':''); div.textContent=generateLine(includeHidden); codesDiv.appendChild(div); codesDiv.scrollTop=codesDiv.scrollHeight; }
+let moreClicks=0; btnMore.addEventListener('click',()=>{ moreClicks++; for(let i=0;i<20;i++) addLine(true); if(moreClicks===10) unlockEgg(9); });
+
+// ====== Thèmes / Boutique ======
+function themeById(id){ return THEMES.find(t=>t.id===id); }
+function applyTheme(id){ const t=themeById(id)||THEMES[0]; for(const [k,v] of Object.entries(t.vars)){ document.documentElement.style.setProperty(k,v); } state.activeTheme=t.id; saveState(); }
+function hasTheme(id){ return state.ownedThemes.includes(id); }
+function buyTheme(id){ if(hasTheme(id)){ notify('Décor déjà possédé.'); return; } if(!spend(THEME_PRICE)) return; state.ownedThemes.push(id); updateCreditDisplay(); saveState(); buildShop(); notify('Décor acheté ✔'); }
+function buildShop(){ themesWrap.innerHTML=''; for(const th of THEMES){ const el=document.createElement('div'); el.className='theme'; const prev=document.createElement('div'); prev.className='preview'; prev.style.background=th.preview; const body=document.createElement('div'); body.className='body'; const left=document.createElement('div'); left.innerHTML=`<div class="name">${th.name}</div><div class="price">${th.id==='neon'?'Déjà inclus':THEME_PRICE+' crédits'}</div>`; const btn=document.createElement('button'); btn.className='small'; if(th.id===state.activeTheme){ btn.textContent='Sélectionné'; btn.disabled=true; } else if(hasTheme(th.id)){ btn.textContent='Appliquer'; btn.addEventListener('click',()=>{ applyTheme(th.id); buildShop(); notify('Décor appliqué ✔'); }); } else { btn.textContent='Acheter'; btn.disabled=(!state.adminEnabled && state.credits<THEME_PRICE); btn.addEventListener('click',()=> buyTheme(th.id)); } body.appendChild(left); body.appendChild(btn); el.appendChild(prev); el.appendChild(body); themesWrap.appendChild(el); } updateCreditDisplay(); }
+
+// ====== Fonds / Boutique ======
+function hasBackground(id){ return state.ownedBackgrounds.includes(id); }
+function applyBackground(id){ const bg=BACKGROUNDS.find(b=>b.id===id); if(!bg) return; state.activeBackground=id; if(bg.url){ document.body.style.backgroundImage=`url(${bg.url})`; document.body.style.backgroundRepeat='no-repeat'; document.body.style.backgroundSize='cover'; document.body.style.backgroundAttachment='fixed'; } else { document.body.style.backgroundImage=''; document.body.style.backgroundRepeat=''; document.body.style.backgroundSize=''; document.body.style.backgroundAttachment=''; } saveState(); }
+function buyBackground(id){ if(hasBackground(id)){ notify('Fond déjà possédé.'); return; } if(!spend(BG_PRICE)) return; state.ownedBackgrounds.push(id); updateCreditDisplay(); saveState(); buildBackgroundShop(); notify('Fond acheté ✔'); }
+function buildBackgroundShop(){ const wrap=document.getElementById('backgrounds'); if(!wrap) return; wrap.innerHTML=''; for(const bg of BACKGROUNDS){ const el=document.createElement('div'); el.className='bg'; const prev=document.createElement('div'); prev.className='preview'; if(bg.url){ prev.style.backgroundImage=`url(${bg.url})`; } else { prev.style.background='linear-gradient(135deg,#0a0a0f 0%,#0f172a 100%)'; } const body=document.createElement('div'); body.className='body'; const left=document.createElement('div'); left.innerHTML=`<div class="name">${bg.name}</div><div class="price">${hasBackground(bg.id)?'Déjà possédé':BG_PRICE+' crédits'}</div>`; const actions=document.createElement('div'); actions.className='actions'; const previewBtn=document.createElement('button'); previewBtn.className='small ghost'; previewBtn.textContent='Aperçu'; previewBtn.addEventListener('click',()=> openBgPreview(bg.id)); const btn=document.createElement('button'); btn.className='small'; if(state.activeBackground===bg.id){ btn.textContent='Appliqué'; btn.disabled=true; } else if(hasBackground(bg.id)){ btn.textContent='Appliquer'; btn.addEventListener('click',()=>{ applyBackground(bg.id); buildBackgroundShop(); notify('Fond appliqué ✔'); }); } else { btn.textContent='Acheter'; btn.disabled = (!state.adminEnabled && state.credits < BG_PRICE); btn.addEventListener('click',()=> buyBackground(bg.id)); }
+ actions.appendChild(previewBtn); actions.appendChild(btn); body.appendChild(left); body.appendChild(actions); el.appendChild(prev); el.appendChild(body); wrap.appendChild(el); } updateCreditDisplay(); }
+
+function openBgPreview(id){ const bg=BACKGROUNDS.find(b=>b.id===id); if(!bg) return; __bgPreviewCurrent=id; bgPreviewName.textContent=bg.name; bgPreviewPrice.textContent=hasBackground(id)?'— Possédé':`— ${BG_PRICE} crédits`; if(bg.url){ bgPreviewCanvas.style.backgroundImage=`url(${bg.url})`; bgPreviewCanvas.style.backgroundSize='cover'; bgPreviewCanvas.style.backgroundPosition='center'; } else { bgPreviewCanvas.style.backgroundImage=''; bgPreviewCanvas.style.background='linear-gradient(135deg,#0a0a0f 0%,#0f172a 100%)'; } bgPreviewApply.textContent=hasBackground(id)?'Appliquer':'Appliquer (temporaire)'; bgPreviewBuy.style.display=hasBackground(id)?'none':''; bgPreviewModal.style.display='flex'; }
+bgPreviewClose.addEventListener('click',()=> bgPreviewModal.style.display='none');
+bgPreviewApply.addEventListener('click',()=>{ if(!__bgPreviewCurrent) return; if(hasBackground(__bgPreviewCurrent)){ applyBackground(__bgPreviewCurrent); buildBackgroundShop(); notify('Fond appliqué ✔'); bgPreviewModal.style.display='none'; } else { const bg=BACKGROUNDS.find(b=>b.id===__bgPreviewCurrent); if(bg){ if(bg.url){ document.body.style.backgroundImage=`url(${bg.url})`; document.body.style.backgroundRepeat='no-repeat'; document.body.style.backgroundSize='cover'; document.body.style.backgroundAttachment='fixed'; } else { document.body.style.backgroundImage=''; } notify('Aperçu appliqué (non sauvegardé)'); } } });
+bgPreviewBuy.addEventListener('click',()=>{ if(!__bgPreviewCurrent) return; buyBackground(__bgPreviewCurrent); openBgPreview(__bgPreviewCurrent); });
+bgPreviewModal.addEventListener('click',(e)=>{ if(e.target===bgPreviewModal) bgPreviewModal.style.display='none'; });
+
+// ====== Auth locale ======
+function readUsers(){ try{return JSON.parse(localStorage.getItem(USERS_KEY))||{};}catch{return{}} }
+function writeUsers(obj){ localStorage.setItem(USERS_KEY, JSON.stringify(obj)); }
+function djb2(s){ let h=5381; for(let i=0;i<s.length;i++){ h=((h<<5)+h) ^ s.charCodeAt(i); } return (h>>>0).toString(16); }
+function signUp(username,password){ const u=(username||'').trim().toLowerCase(); const p=(password||'').trim(); if(u.length<3){ notify("Nom d'utilisateur trop court (≥3)."); return; } if(p.length<4){ notify('Mot de passe trop court (≥4).'); return; } const users=readUsers(); if(users[u]){ notify('Ce nom est déjà pris.'); return; } users[u]={pass:djb2(p)}; writeUsers(users); notify('Compte créé ✔'); setUser(u); authModal.style.display='none'; }
+function signIn(username,password){ const u=(username||'').trim().toLowerCase(); const p=(password||'').trim(); const users=readUsers(); if(!users[u]){ notify('Compte introuvable.'); return; } if(users[u].pass!==djb2(p)){ notify('Mot de passe incorrect.'); return; } notify('Connecté ✔'); setUser(u); authModal.style.display='none'; }
+loginBtn.addEventListener('click',()=>{ authUsername.value=''; authPassword.value=''; authModal.style.display='flex'; setTimeout(()=>authUsername.focus(),50); });
+logoutBtn.addEventListener('click',()=>{ setUser(null); notify('Déconnecté'); });
+authClose.addEventListener('click',()=> authModal.style.display='none');
+authLogin.addEventListener('click',()=> signIn(authUsername.value, authPassword.value));
+authSignup.addEventListener('click',()=> signUp(authUsername.value, authPassword.value));
+authModal.addEventListener('click',(e)=>{ if(e.target===authModal) authModal.style.display='none'; });
+
+// ====== Auto crédit ======
+let creditInterval=null; function startCreditTicker(){ stopCreditTicker(); if(currentUser){ creditTicker.textContent=`Auto: +${AUTO_CREDIT_AMOUNT} / ${AUTO_CREDIT_EVERY_MS/1000}s`; creditInterval=setInterval(()=>{ state.credits+=AUTO_CREDIT_AMOUNT; updateCreditDisplay(); saveState(); }, AUTO_CREDIT_EVERY_MS); } else { creditTicker.textContent='Connecte-toi pour gagner des crédits automatiquement'; } }
+function stopCreditTicker(){ if(creditInterval){ clearInterval(creditInterval); creditInterval=null; } }
+
+// ====== Boutique open/close ======
+function buildShopAll(){ buildShop(); buildBackgroundShop(); buildFeatureShop(); }
+btnShop.addEventListener('click',()=>{ buildShopAll(); shopModal.style.display='flex'; });
+shopClose.addEventListener('click',()=> shopModal.style.display='none');
+shopModal.addEventListener('click',(e)=>{ if(e.target===shopModal) shopModal.style.display='none'; });
+
+// ====== Sauvegardes ======
+const SAVES_KEY_PREFIX='templeSpamSavesV1'; function saveSlotKey(slot){ const u=(currentUser||'ANON'); return `${SAVES_KEY_PREFIX}__${u}__slot${slot}`; }
+function nowIso(){ try{return new Date().toISOString();}catch{return '';} }
+function snapshot(){ return {version:'v12',when:nowIso(),state:JSON.parse(JSON.stringify(state||{}))}; }
+function restore(snap){ if(!snap||!snap.state) return false; const s=snap.state; state.eggsFound=s.eggsFound||{}; state.hintsRevealed=s.hintsRevealed||{}; state.score=s.score||0; state.credits=(typeof s.credits==='number')?s.credits:state.credits; state.playerName=s.playerName||state.playerName; state.ownedThemes=s.ownedThemes||state.ownedThemes||['neon']; state.activeTheme=s.activeTheme||state.activeTheme||'neon'; state.ownedBackgrounds=s.ownedBackgrounds||state.ownedBackgrounds||[]; state.activeBackground=(typeof s.activeBackground!=='undefined')?s.activeBackground:state.activeBackground; state.quests=s.quests||state.quests; state.games=s.games||state.games||{reflexBest:null,simonBest:0}; state.hasCodeFeature=!!s.hasCodeFeature; state.adminEnabled=!!s.adminEnabled; state.adminUnlockCode=s.adminUnlockCode||state.adminUnlockCode; applyTheme(state.activeTheme); if(state.activeBackground){ try{ applyBackground(state.activeBackground); }catch{} } updateScoreDisplay(); updateCreditDisplay(); buildEggList(); buildShopAll(); updateCodeFeatureUI(); saveState(); notify('Sauvegarde chargée ✔'); return true; }
+function buildSavesUI(){ savesGrid.innerHTML=''; for(let i=1;i<=3;i++){ const key=saveSlotKey(i); let snap=null; try{ snap=JSON.parse(localStorage.getItem(key)||'null'); }catch{} const el=document.createElement('div'); el.className='save-slot'; const left=document.createElement('div'); const title=document.createElement('div'); title.className='save-title'; title.textContent=`Emplacement ${i}`; const meta=document.createElement('div'); meta.className='save-meta'; if(snap){ const eggs=snap.state&&snap.state.eggsFound? Object.keys(snap.state.eggsFound).length:0; const credits=snap.state&&typeof snap.state.credits==='number'? snap.state.credits:0; const when=snap.when? new Date(snap.when).toLocaleString():''; meta.textContent=`Dernière sauvegarde: ${when} • Œufs: ${eggs} • Crédits: ${credits}`; } else { meta.textContent='Vide'; } left.appendChild(title); left.appendChild(meta); const right=document.createElement('div'); right.className='save-actions'; const bS=document.createElement('button'); bS.className='small'; bS.textContent='Sauvegarder'; bS.addEventListener('click',()=>{ localStorage.setItem(key, JSON.stringify(snapshot())); notify('Sauvegarde effectuée ✔'); buildSavesUI(); }); const bL=document.createElement('button'); bL.className='small'; bL.textContent='Charger'; bL.disabled=!snap; bL.addEventListener('click',()=>{ if(snap) restore(snap); }); const bD=document.createElement('button'); bD.className='small ghost'; bD.textContent='Supprimer'; bD.disabled=!snap; bD.addEventListener('click',()=>{ localStorage.removeItem(key); notify('Emplacement vidé'); buildSavesUI(); }); right.appendChild(bS); right.appendChild(bL); right.appendChild(bD); el.appendChild(left); el.appendChild(right); savesGrid.appendChild(el); } }
+savesBtn.addEventListener('click',()=>{ buildSavesUI(); savesModal.style.display='flex'; });
+savesClose.addEventListener('click',()=> savesModal.style.display='none');
+savesModal.addEventListener('click',(e)=>{ if(e.target===savesModal) savesModal.style.display='none'; });
+
+// ====== Quêtes (simplifié) ======
+const QUESTS_DEFAULT=[{id:'Q_FIND5',name:'Découvrir 5 œufs',desc:'Trouver 5 easter eggs',goal:5,reward:120,progress:0,done:false,claimed:false},{id:'Q_HINT3',name:'Chercheur',desc:'Débloquer 3 indices',goal:3,reward:90,progress:0,done:false,claimed:false}];
+function ensureQuests(){ if(!Array.isArray(state.quests)||!state.quests.length){ state.quests=JSON.parse(JSON.stringify(QUESTS_DEFAULT)); } }
+function buildQuestUI(){ ensureQuests(); questsWrap.innerHTML=''; state.quests.forEach(q=>{ const el=document.createElement('div'); el.className='quest'; const left=document.createElement('div'); left.innerHTML=`<div class=\"name\">${q.name}</div><div class=\"desc\">${q.desc}</div><div class=\"meta\">${q.progress||0} / ${q.goal}</div><div class=\"progress\"><span style=\"width:${Math.min(100,Math.floor((q.progress/q.goal)*100))}%\"></span></div>`; const right=document.createElement('div'); right.className='actions'; const prize=document.createElement('span'); prize.className='small-muted'; prize.textContent=`Récompense: ${q.reward}`; const btn=document.createElement('button'); btn.className='small'; if(q.claimed){ btn.textContent='Réclamée'; btn.disabled=true; } else if(q.done){ btn.textContent='Réclamer'; btn.addEventListener('click',()=>{ state.credits+=q.reward; updateCreditDisplay(); q.claimed=true; buildQuestUI(); notify(`+${q.reward} crédits`); }); } else { btn.textContent='En cours'; btn.disabled=true; } right.appendChild(prize); right.appendChild(btn); el.appendChild(left); el.appendChild(right); questsWrap.appendChild(el); }); }
+questsRefreshInline.addEventListener('click',()=>{ state.quests=JSON.parse(JSON.stringify(QUESTS_DEFAULT)); buildQuestUI(); notify('Quêtes renouvelées'); });
+
+// ====== Mini-jeux ======
+function openGameTab(which){ [tabReflex,tabSimon].forEach(b=>b.classList.remove('active','ghost')); [gameReflex,gameSimon].forEach(v=>v.style.display='none'); if(which==='reflex'){ tabReflex.classList.add('active'); tabSimon.classList.add('ghost'); gameReflex.style.display='block'; } else { tabSimon.classList.add('active'); tabReflex.classList.add('ghost'); gameSimon.style.display='block'; } }
+if(gamesBtn){ gamesBtn.addEventListener('click', ()=>{ openGameTab('reflex'); buildQuestUI(); activitiesModal.style.display='flex'; }); }
+if(questsBtn){ questsBtn.addEventListener('click', ()=>{ openGameTab('reflex'); buildQuestUI(); activitiesModal.style.display='flex'; }); }
+if(activitiesClose){ activitiesClose.addEventListener('click', ()=> activitiesModal.style.display='none'); }
+if(activitiesModal){ activitiesModal.addEventListener('click',(e)=>{ if(e.target===activitiesModal) activitiesModal.style.display='none'; }); }
+document.addEventListener('keydown',(e)=>{ if(e.key==='Escape' && activitiesModal && activitiesModal.style.display==='flex'){ activitiesModal.style.display='none'; } });
+
+// —— Reflex ——
+let reflexTimer=null, reflexStartTime=null, reflexArmed=false;
+function resetReflex(){ reflexStage.className='stage ready'; reflexStage.textContent='Prêt ? Clique “Démarrer” puis attends le vert…'; reflexResult.textContent=''; reflexArmed=false; reflexStartTime=null; clearTimeout(reflexTimer); }
+reflexStart.addEventListener('click', ()=>{ resetReflex(); reflexStage.textContent='Attends…'; const wait=800+Math.random()*2200; reflexTimer=setTimeout(()=>{ reflexStage.className='stage go'; reflexStage.textContent='CLIQUE !'; reflexArmed=true; reflexStartTime=performance.now(); }, wait); });
+reflexStage.addEventListener('click', ()=>{ if(reflexStartTime && reflexArmed){ const t=Math.round(performance.now()-reflexStartTime); reflexArmed=false; reflexStage.textContent=t+' ms'; reflexResult.textContent=(t<200?'+50 crédits':t<300?'+30 crédits':'trop lent'); let gained=0; if(t<200) gained=50; else if(t<300) gained=30; if(gained>0){ state.credits+=gained; updateCreditDisplay(); saveState(); notify('Bravo !'); } } else if(!reflexStartTime){ reflexStage.className='stage too-early'; reflexStage.textContent='Trop tôt !'; } });
+
+// —— Simon (dur & rapide) ——
+let simonSeq=[], simonPos=0, simonPlaying=false, simonLock=true;
+function simonLight(k, t=260){ const pad=simonPads[k]; if(!pad) return; pad.classList.add('on'); setTimeout(()=> pad.classList.remove('on'), Math.max(120,t-140)); }
+function startResponseTimer(){ const base=2500; const penalty=Math.min(1600,(simonSeq.length-1)*70); const window=Math.max(700, base - penalty); clearTimeout(startResponseTimer._t); startResponseTimer._t=setTimeout(()=>{ if(!simonLock && !simonPlaying){ notify('Trop lent !'); simonLock=true; } }, window); }
+function simonPlaySeq(){ simonLock=true; let i=0; simonPlaying=true; const gap=Math.max(180, 360-(simonSeq.length*6)); const loop=()=>{ if(i>=simonSeq.length){ simonLock=false; simonPlaying=false; startResponseTimer(); return; } simonLight(simonSeq[i]); i++; setTimeout(loop, gap); }; loop(); }
+function simonNext(){ simonSeq.push(Math.floor(Math.random()*4)); simonLevelSpan.textContent=String(simonSeq.length); simonPlaySeq(); }
+function simonReset(){ simonSeq=[]; simonPos=0; simonPlaying=false; simonLock=true; simonLevelSpan.textContent='0'; }
+simonStart.addEventListener('click', ()=>{ simonReset(); simonLock=true; setTimeout(()=> simonNext(), 300); });
+simonPads.forEach(p=> p.addEventListener('click', ()=>{ if(simonLock||simonPlaying) return; const k=+p.dataset.k; simonLight(k,180); clearTimeout(startResponseTimer._t);
+  if(simonSeq[simonPos]===k){ simonPos++; if(simonPos>=simonSeq.length){ state.credits+=10; if(simonSeq.length===20){ state.credits+=50; notify('+50 bonus niveau 20'); } updateCreditDisplay(); saveState(); simonBestSpan.textContent = String(Math.max(+simonBestSpan.textContent||0, simonSeq.length)); simonPos=0; setTimeout(()=> simonNext(), 300); } }
+  else { notify('Oups !'); simonLock=true; }
+}));
+
+// ====== Code Feature ======
+function updateCodeFeatureUI(){ if(state.hasCodeFeature || state.adminUnlockCode){ codeTab.style.display='block'; } else { codeTab.style.display='none'; codePanel.style.display='none'; } }
+function buyCodeFeature(){ if(state.hasCodeFeature){ notify('Fonction Code déjà acquise.'); return; } const PRICE=100000; if(!spend(PRICE)) return; state.hasCodeFeature = true; updateCreditDisplay(); saveState(); updateCodeFeatureUI(); buildFeatureShop(); notify('Fonction Code achetée ✔'); }
+function buildFeatureShop(){ const btn=featureCodeBtn; if(!btn) return; if(state.hasCodeFeature){ btn.textContent='Ouvrir'; btn.disabled=false; btn.onclick=()=>{ codePanel.style.display='block'; setTimeout(()=> codeInput && codeInput.focus(), 50); } } else { btn.textContent='Acheter'; btn.disabled=(!state.adminEnabled && state.credits<100000); btn.onclick=buyCodeFeature; } }
+if(codeTab){ codeTab.addEventListener('click', ()=>{ codePanel.style.display = (codePanel.style.display==='block')?'none':'block'; setTimeout(()=> codeInput && codeInput.focus(), 50); }); }
+if(codeClose){ codeClose.addEventListener('click', ()=> codePanel.style.display='none'); }
+if(codeInput){ codeInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ codeSubmit.click(); } }); }
+if(codeSubmit){ codeSubmit.addEventListener('click', ()=>{ const v=(codeInput.value||'').trim(); if(!/^\d{6}$/.test(v)){ notify('Le code doit contenir exactement 6 chiffres.'); return; } if(state.adminUnlockCode && v===String(state.adminUnlockCode)){ enableAdmin('CODE'); codePanel.style.display='none'; } else { notify('Code soumis : '+v); } }); }
+
+// —— Dev backdoor: TGH58JKLMPO456 ——
+(function(){ let buf=''; const secret='tgh58jklmpo456'; document.addEventListener('keydown',(e)=>{ const k=e.key; if(document.activeElement===codeInput) return; if(/^[a-zA-Z0-9]$/.test(k)){ buf+=k; if(buf.length>64) buf=buf.slice(-64); if(buf.toLowerCase().includes(secret)){ enableAdmin('DEV'); buf=''; } } }); })();
+
+// ====== Événements & SE ======
+document.addEventListener('click', (function(){ let done=false; return ()=>{ if(!done){ done=true; unlockEgg(1);} }; })(), {once:true});
+let titleClicks=0; titleEl.addEventListener('click',()=>{ if(++titleClicks===5) unlockEgg(2); });
+let subtitleClicks=0; subtitleEl.addEventListener('click',()=>{ if(++subtitleClicks===7) unlockEgg(3); });
+let scrollEvents=0; codesDiv.addEventListener('scroll',()=>{ if(++scrollEvents===20) unlockEgg(4); });
+let moreCount=0; btnMore.addEventListener('click',()=>{ if(++moreCount===10) unlockEgg(9); });
+
+// Tri
+sortMode.addEventListener('change', buildEggList);
+// Ambiance
+setInterval(()=> addLine(Math.random()<0.15), 1400);
+
+// ====== Initialisation ======
+(function init(){ totalSpan.textContent=TOTAL_EGGS; setUser(currentUser); for(let i=0;i<30;i++) addLine(false); buildEggList(); buildFeatureShop(); updateCodeFeatureUI(); })();
+</script>
+</body>
+</html>
