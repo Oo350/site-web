@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nitro-system-monitor"
+version = "1.0.0"
+description = "Diagnostic et surveillance locale du matériel et de Windows 11"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "psutil>=6.0,<7",
+    "PySide6>=6.7,<7",
+    "pyqtgraph>=0.13.7,<1",
+    "wmi>=1.5.1,<2; sys_platform == 'win32'",
+    "GPUtil>=1.4.0,<2; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<9",
+    "pytest-qt>=4.4,<5",
+]
+
+[project.scripts]
+nitro-system-monitor = "nitro_monitor.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
